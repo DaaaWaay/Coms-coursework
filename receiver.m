@@ -24,20 +24,16 @@ constilation = [
     ];
 
 %product modulator
-constalationx = y_hat .* cos(2*pi*carier*t);
-constalationy = y_hat .* sin(2*pi*carier*t);
+I = y_hat .* cos(2*pi*carier*t);
+Q = -y_hat .* sin(2*pi*carier*t);
 
 %lpf
-constalationx = low_pass_filter(constalationx, t , 1.2);
-constalationx = low_pass_filter(constalationx, t , 1.2);
+I = low_pass_filter(I, t , 2);
+Q = low_pass_filter(Q, t , 2);
 
-figure
-scatter(constalationx,constalationy);
-
-modulated = constalationx + 1j * constalationy;
-
-demodulated = genqamdemod(modulated, constilation);
-bits = de2bi(demodulated, 'left-msb')
+modulated = I + 1j*Q;
+bits = genqamdemod(modulated,constilation);
+bits = de2bi(demodulated, 'left-msb');
 bits = reshape(bits, 1, []);
 
 if mod(length(bits),8) ~= 0
@@ -47,6 +43,6 @@ sybols = pcm_decode(bits,bitPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
 temp = desample(samples,t);
-temp = 20*(low_pass_filter(temp,t,1.5));
+temp = 3*(low_pass_filter(temp,t,1.5));
 temp = (low_pass_filter(temp,t,1.5));
 x_hat = (low_pass_filter(temp,t,1.5));

@@ -29,7 +29,7 @@ if (mod(length(bits),3)) ~= 0
     bits = [bits, zeros(1, 3 - (mod(length(bits),3)))]; 
 end 
 packages = reshape(bits,3, []);
-packages = bi2de(packages.','left-msb')
+packages = bi2de(packages.','left-msb');
 constilation = [ 
     0 %000
     cos((2*pi/7)*1)+1j.*sin((2*pi/7)*1) %001
@@ -43,7 +43,7 @@ constilation = [
 
 
 %modulate the signal onto 8 qam
-modulatedSignal = genqammod(packages, constilation)
+modulatedSignal = genqammod(packages, constilation);
 figure
 scatter(real(modulatedSignal),imag(modulatedSignal));
 %   test = qamdemod(modulatedSignal, 8)
@@ -57,5 +57,8 @@ number_of_samples = length(modulatedSignal);
 f_symbol = (number_of_samples-1)/t(end);
 
 y = raised_cosine_filter(y,t, f_symbol);
-y= 650.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
+
+
+
+y= 225.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
 %y = raised_cosine_filter(y,t,f_symbol)
