@@ -22,7 +22,7 @@ y_dft_limit(f<y_lower_freq_limit) = y_oob_amplitude_limit;
 y_dft_limit(f>y_upper_freq_limit) = y_oob_amplitude_limit;
 
 % Generate our message signal
-f_max = 1.5; % Choose the maximum frequency for our message signal
+f_max = 1; % Choose the maximum frequency for our message signal
 x = randn(size(t)); % Generate some noise
 x = filter2(fir1(10*ceil(f_s/f_max),2*f_max/f_s),x); % Low pass filter the noise
 x = x-mean(x); % Remove any DC offset

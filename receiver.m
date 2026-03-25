@@ -5,31 +5,48 @@
 % x_hat_title - a string which describes the operation of the receiver
 function [x_hat, x_hat_title] = receiver(y_hat, t)
 
-x_hat_title = 'DSBSC, 5 Hz LPF, BPSK, PCM, 4 uniform quantisation levels, 1.1 Hz LPF';
+x_hat_title = 'temp';
 
-% DSBSC demodulate the received signal from the 10 Hz carrier
-y_hat = 2*y_hat.*cos(2*pi*10*t);
+quantisationLevels = linspace(-1.5, 1.5,256); %defines 256 liniar quantisation levles
+bitPerSymbol = 8;
+sampleFrequency = 3;
+carier = 10;
 
-% Low-pass filter the signal using a cut off frequency of 5 Hz
-y_hat = low_pass_filter(y_hat,t,5);
+constilation = [ 
+    0 %000
+    cos((2*pi/7)*1)+1j.*sin((2*pi/7)*1) %001
+    cos((2*pi/7)*2)+1j.*sin((2*pi/7)*2) %010
+    cos((2*pi/7)*3)+1j.*sin((2*pi/7)*3) %011
+    cos((2*pi/7)*4)+1j.*sin((2*pi/7)*4) %100
+    cos((2*pi/7)*5)+1j.*sin((2*pi/7)*5) %101
+    cos((2*pi/7)*6)+1j.*sin((2*pi/7)*6) %110
+    cos((2*pi/7)*7)+1j.*sin((2*pi/7)*7) %111
+    ];
 
-% Take 602 samples of the 100 s signal, giving a sample rate of 6 Hz
-I = sample(y_hat,2*(3*t(end)+1));
+%product modulator
+constalationx = y_hat .* cos(2*pi*carier*t);
+constalationy = y_hat .* sin(2*pi*carier*t);
 
-% BPSK demodulate the bits
-bits = I>0;
+%lpf
+constalationx = low_pass_filter(constalationx, t , 1.2);
+constalationx = low_pass_filter(constalationx, t , 1.2);
 
-% PCM decode the symbols using 2 bits per symbol
-symbols = pcm_decode(bits,2);
+figure
+scatter(constalationx,constalationy);
 
-% Dequantise the samples using 4 uniform quantisation levels
-samples = dequantise(symbols,[-1.5 -0.5 +0.5 +1.5]);
+modulated = constalationx + 1j * constalationy;
 
-% Convert from discrete in time to continuous in time
-x_hat = desample(samples,t);
+demodulated = genqamdemod(modulated, constilation);
+bits = de2bi(demodulated, 'left-msb')
+bits = reshape(bits, 1, []);
 
-% Low-pass the signal using a cut off frequency of 1.1 Hz
-x_hat = low_pass_filter(x_hat,t,1.1);
+if mod(length(bits),8) ~= 0
+    bits = [bits, zeros(1, 8 - (mod(length(bits),8)))];
+end
+sybols = pcm_decode(bits,bitPerSymbol);
 
-% Normalise the reconstructed signal
-x_hat = x_hat/sqrt(mean(x_hat.^2));
+samples = dequantise(sybols,quantisationLevels);
+temp = desample(samples,t);
+temp = 20*(low_pass_filter(temp,t,1.5));
+temp = (low_pass_filter(temp,t,1.5));
+x_hat = (low_pass_filter(temp,t,1.5));
