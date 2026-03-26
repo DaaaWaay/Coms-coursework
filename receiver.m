@@ -28,8 +28,8 @@ I = y_hat .* cos(2*pi*carier*t);
 Q = -y_hat .* sin(2*pi*carier*t);
 
 %lpf
-I = low_pass_filter(I, t , 8);
-Q = low_pass_filter(Q, t , 8);
+I = low_pass_filter(I, t , 4.5);
+Q = low_pass_filter(Q, t , 4.5);
 
 figure 
 plot(t,I,t,Q,t,sin(2*pi*t*10));
@@ -42,7 +42,7 @@ n_symbols = ceil(n_bits / 3);
 I = sample(I, n_symbols);
 Q = sample(Q,n_symbols);
 
-modulated_sampled = I + 1j * Q; % Combine I and Q components to form the modulated signal
+modulated_sampled = I + 1j * Q; 
 figure
 plot(modulated_sampled,'ro', 'LineStyle','none');
 axis equal
@@ -54,7 +54,7 @@ bits = reshape(bits.', 1, []);
 f_s = (length(t)-1)/(t(end)-t(1));
 
 if mod(length(bits),8) ~= 0
-    bits = bits(1:end - mod(length(bits), 8));  % trim padding bits to ensure multiple of 8
+    bits = bits(1:end - mod(length(bits), 8));  
 end
 sybols = pcm_decode(bits,bitPerSymbol);
 
