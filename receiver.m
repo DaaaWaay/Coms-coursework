@@ -9,7 +9,7 @@ x_hat_title = 'temp';
 
 quantisationLevels = linspace(-1.5, 1.5,256); %defines 256 liniar quantisation levles
 bitPerSymbol = 8;
-sampleFrequency = 3;
+sampleFrequency = 5;
 carier = 10;
 
 constilation = [ 
@@ -28,21 +28,35 @@ I = y_hat .* cos(2*pi*carier*t);
 Q = -y_hat .* sin(2*pi*carier*t);
 
 %lpf
-I = low_pass_filter(I, t , 2);
-Q = low_pass_filter(Q, t , 2);
+I = low_pass_filter(I, t , 8);
+Q = low_pass_filter(Q, t , 8);
 
-modulated = I + 1j*Q;
-bits = genqamdemod(modulated,constilation);
-bits = de2bi(demodulated, 'left-msb');
-bits = reshape(bits, 1, []);
+figure 
+plot(t,I,t,Q,t,sin(2*pi*t*10));
+xlim([0,10]);
+% Sample at symbol instants before demodulating
+n_samples = sampleFrequency * t(end) + 1;
+n_bits = n_samples * bitPerSymbol;
+n_symbols = ceil(n_bits / 3);
+
+I = sample(I, n_samples);
+Q = sample(Q,n_samples);
+
+modulated_sampled = I + 1j * Q; % Combine I and Q components to form the modulated signal
+figure
+plot(modulated_sampled,'ro', 'LineStyle','none');
+axis equal
+
+bits = genqamdemod(modulated_sampled, constilation);
+bits = de2bi(bits, 'left-msb');
+bits = reshape(bits.', 1, []);
+%bits = bits(1:n_bits);  % trim padding bit
 
 if mod(length(bits),8) ~= 0
-    bits = [bits, zeros(1, 8 - (mod(length(bits),8)))];
+    bits = bits(1:end - mod(length(bits), 8));  % trim padding bits to ensure multiple of 8
 end
 sybols = pcm_decode(bits,bitPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
 temp = desample(samples,t);
-temp = 3*(low_pass_filter(temp,t,1.5));
-temp = (low_pass_filter(temp,t,1.5));
-x_hat = (low_pass_filter(temp,t,1.5));
+x_hat = 250*(low_pass_filter(temp,t,1.5));

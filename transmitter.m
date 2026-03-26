@@ -30,7 +30,7 @@ if (mod(length(bits),3)) ~= 0
 end 
 packages = reshape(bits,3, []);
 packages = bi2de(packages.','left-msb');
-constilation = [ 
+constilation = [   
     0 %000
     cos((2*pi/7)*1)+1j.*sin((2*pi/7)*1) %001
     cos((2*pi/7)*2)+1j.*sin((2*pi/7)*2) %010
@@ -60,5 +60,5 @@ y = raised_cosine_filter(y,t, f_symbol);
 
 
 
-y= 225.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
+y= 600.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
 %y = raised_cosine_filter(y,t,f_symbol)

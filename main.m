@@ -1,4 +1,4 @@
-% Clear Matlab's memory 
+    % Clear Matlab's memory 
 clear all
 
 % Seed the random number generator so that everybody is using the same random numbers
