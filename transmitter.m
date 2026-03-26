@@ -56,7 +56,7 @@ y = desample(modulatedSignal, t);
 number_of_samples = length(modulatedSignal);
 f_symbol = (number_of_samples-1)/t(end);
 
-y = raised_cosine_filter(y,t, f_symbol);
+y = raised_cosine_filter(y,t, 8);
 
 
 

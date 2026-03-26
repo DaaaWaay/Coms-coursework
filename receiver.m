@@ -39,8 +39,8 @@ n_samples = sampleFrequency * t(end) + 1;
 n_bits = n_samples * bitPerSymbol;
 n_symbols = ceil(n_bits / 3);
 
-I = sample(I, n_samples);
-Q = sample(Q,n_samples);
+I = sample(I, n_symbols);
+Q = sample(Q,n_symbols);
 
 modulated_sampled = I + 1j * Q; % Combine I and Q components to form the modulated signal
 figure

@@ -1,4 +1,4 @@
-    % Clear Matlab's memory 
+% Clear Matlab's memory 
 clear all
 
 % Seed the random number generator so that everybody is using the same random numbers
@@ -87,7 +87,7 @@ randn('seed',0);
 
 
 % Generate some noise
-N_0 = 0;% Choose the noise power
+N_0 = 2500;% Choose the noise power
 n = sqrt(N_0)*randn(size(t));
 
 % Add the noise to the modulated signal
