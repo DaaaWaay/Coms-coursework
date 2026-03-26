@@ -7,7 +7,7 @@
 function [y, y_title] = transmitter(x, t)
 y_title = "temp";
 
-quantisationLevels = linspace(-1.5, 1.5,256); %defines 256 liniar quantisation levles
+quantisationLevels = linspace(-3, 3,256); %defines 256 liniar quantisation levles
 bitPerSymbol = 8;
 sampleFrequency = 3;
 carier = 10;
@@ -60,5 +60,5 @@ y = raised_cosine_filter(y,t, f_symbol);
 
 
 
-y= 600.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
+y= 450.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
 %y = raised_cosine_filter(y,t,f_symbol)
