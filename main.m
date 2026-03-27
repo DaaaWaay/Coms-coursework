@@ -87,7 +87,7 @@ randn('seed',0);
 
 
 % Generate some noise
-N_0 = 0;% Choose the noise power
+N_0 = 2500;% Choose the noise power
 n = sqrt(N_0)*randn(size(t));
 
 % Add the noise to the modulated signal
@@ -126,7 +126,7 @@ x_hat_dft = x_hat_dft(1:length(f));
 
 % Measure the signal to noise ratio of our demodulated signal
 error = x-x_hat;
-x_hat_snr = 10*log10(1/mean((error(round(0.25*length(error)):round(0.75*length(error)))).^2));
+x_hat_snr = 10*log10(1/mean((error(round(0.25*length(error)):round(0.75*length(error)))).^2))
 
 % Plot the demodulated signal and its amplitude spectrum
 figure

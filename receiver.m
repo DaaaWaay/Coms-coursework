@@ -12,16 +12,8 @@ bitPerSymbol = 8;
 sampleFrequency = 3;
 carier = 10;
 
-constilation = [ 
-    0 %000
-    cos((2*pi/7)*1)+1j.*sin((2*pi/7)*1) %001
-    cos((2*pi/7)*2)+1j.*sin((2*pi/7)*2) %010
-    cos((2*pi/7)*3)+1j.*sin((2*pi/7)*3) %011
-    cos((2*pi/7)*4)+1j.*sin((2*pi/7)*4) %100
-    cos((2*pi/7)*5)+1j.*sin((2*pi/7)*5) %101
-    cos((2*pi/7)*6)+1j.*sin((2*pi/7)*6) %110
-    cos((2*pi/7)*7)+1j.*sin((2*pi/7)*7) %111
-    ];
+gray_idx = [0, 1, 3, 2, 6, 7, 5, 4];
+constilation = cos((2*pi/8)*gray_idx.') + 1j.*sin((2*pi/8)*gray_idx.');
 
 %product modulator
 I = y_hat .* cos(2*pi*carier*t);
@@ -40,7 +32,7 @@ n_bits = n_samples * bitPerSymbol;
 n_symbols = ceil(n_bits / 3);
 
 I = sample(I, n_symbols);
-Q = sample(Q,n_symbols);
+Q = sample(Q, n_symbols);
 
 modulated_sampled = I + 1j * Q; 
 figure

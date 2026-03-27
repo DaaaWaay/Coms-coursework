@@ -30,17 +30,8 @@ if (mod(length(bits),3)) ~= 0
 end 
 packages = reshape(bits,3, []);
 packages = bi2de(packages.','left-msb');
-constilation = [   
-    0 %000
-    cos((2*pi/7)*1)+1j.*sin((2*pi/7)*1) %001
-    cos((2*pi/7)*2)+1j.*sin((2*pi/7)*2) %010
-    cos((2*pi/7)*3)+1j.*sin((2*pi/7)*3) %011
-    cos((2*pi/7)*4)+1j.*sin((2*pi/7)*4) %100
-    cos((2*pi/7)*5)+1j.*sin((2*pi/7)*5) %101
-    cos((2*pi/7)*6)+1j.*sin((2*pi/7)*6) %110
-    cos((2*pi/7)*7)+1j.*sin((2*pi/7)*7) %111
-    ];
-
+gray_idx = [0, 1, 3, 2, 6, 7, 5, 4];
+constilation = cos((2*pi/8)*gray_idx.') + 1j.*sin((2*pi/8)*gray_idx.');
 
 %modulate the signal onto 8 qam
 modulatedSignal = genqammod(packages, constilation);
@@ -56,9 +47,14 @@ y = desample(modulatedSignal, t);
 number_of_samples = length(modulatedSignal);
 f_symbol = (number_of_samples-1)/t(end);
 
-y = raised_cosine_filter(y,t, 8);
+y = raised_cosine_filter(y,t, f_symbol);
 
+y = real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t);
 
-
-y= 450.*((real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t)));
-%y = raised_cosine_filter(y,t,f_symbol)
+% Scale to use the full allowable passband amplitude budget (limit = 5)
+f_s_tx  = (length(t)-1)/(t(end)-t(1));
+f_tx    = (0:length(t)-1) * f_s_tx / length(t);
+y_dft   = 2*abs(fft(y)) / length(y);
+inband  = y_dft(f_tx >= 5 & f_tx <= 15);
+y = y * (4.9 / max(inband));
+%y = raised_cosine_filter(y,t,f_symbol)%y = raised_cosine_filter(y,t,f_symbol)
