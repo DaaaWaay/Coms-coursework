@@ -7,13 +7,13 @@ function [x_hat, x_hat_title] = receiver(y_hat, t)
 
 x_hat_title = 'temp';
 
-quantisationLevels = linspace(-3, 3,256); %defines 256 liniar quantisation levles
-bitPerSymbol = 8;
-sampleFrequency = 3;
+quantisationLevels = linspace(-3, 3,3^6); %defines x liniar quantisation levles
+tritsPerSymbol = 6;
+sampleFrequency = 2.5;
 carier = 10;
 
-gray_idx = [0, 1, 3, 2, 6, 7, 5, 4];
-constilation = cos((2*pi/8)*gray_idx.') + 1j.*sin((2*pi/8)*gray_idx.');
+[xc,yc] = meshgrid(-1:1, -1:1);
+constilation = xc(:) + 1j*yc(:)
 
 %product modulator
 I = y_hat .* cos(2*pi*carier*t);
@@ -28,8 +28,8 @@ plot(t,I,t,Q,t,sin(2*pi*t*10));
 xlim([0,10]);
 % Sample at symbol instants before demodulating
 n_samples = sampleFrequency * t(end) + 1;
-n_bits = n_samples * bitPerSymbol;
-n_symbols = ceil(n_bits / 3);
+n_trits = n_samples * tritsPerSymbol;
+n_symbols = ceil(n_trits / 2);
 
 I = sample(I, n_symbols);
 Q = sample(Q, n_symbols);
@@ -39,16 +39,16 @@ figure
 plot(modulated_sampled,'ro', 'LineStyle','none');
 axis equal
 
-bits = genqamdemod(modulated_sampled, constilation);
-bits = de2bi(bits, 'left-msb');
-bits = reshape(bits.', 1, []);
+rx_packages = genqamdemod(modulated_sampled, constilation);
+trits = dec2base(rx_packages,3)
+trits = reshape(trits.', 1, [])
 %bits = bits(1:n_bits);  % trim padding bit
 f_s = (length(t)-1)/(t(end)-t(1));
 
-if mod(length(bits),8) ~= 0
-    bits = bits(1:end - mod(length(bits), 8));  
+if mod(length(trits),tritsPerSymbol) ~= 0
+    trits = trits(1:end - mod(length(trits), tritsPerSymbol));  
 end
-sybols = pcm_decode(bits,bitPerSymbol);
+sybols = pcm_decode(trits,tritsPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
 temp = desample(samples,t);
