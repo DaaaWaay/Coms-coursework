@@ -40,8 +40,9 @@ plot(modulated_sampled,'ro', 'LineStyle','none');
 axis equal
 
 rx_packages = genqamdemod(modulated_sampled, constilation);
-trits = dec2base(rx_packages,3)
+trits = dec2base(rx_packages, 3, 2) - '0';
 trits = reshape(trits.', 1, [])
+
 %bits = bits(1:n_bits);  % trim padding bit
 f_s = (length(t)-1)/(t(end)-t(1));
 
@@ -52,4 +53,5 @@ sybols = pcm_decode(trits,tritsPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
 temp = desample(samples,t);
+%temp = low_pass_filter(temp,t,1.5);
 x_hat = (f_s/sampleFrequency)*(low_pass_filter(temp,t,1.5));
