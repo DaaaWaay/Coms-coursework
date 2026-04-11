@@ -4,32 +4,32 @@
 % t - a vector of L regularly-spaced time instants
 % y - a vector of L real values, representing the modulated signal
 % y_title - a string which describes the operation of the transmitter 
-function [y, y_title] = transmitter(x, t)
+function [y, y_title] = transmitter(x,t)
 
 quantisationLevels = linspace(-3, 3,3^6); %defines x liniar quantisation levles
-tripsPerSymbol = 8;
-sampleFrequency = 3;
+tritsPerSymbol = 6;
+sampleFrequency = 2.5;
 carier = 10;
 
-y_title ="temp"
+y_title ="temp";
 % Describe the operation of the transmitter
 % Take 301 samples of the 100 s signal, giving a sample rate of 3 Hz
-samples = sample(x,sampleFrequency*t(end)+1)
+samples = sample(x,sampleFrequency*t(end)+1);
 
 % Quantise the samples using the defined uniform quantisation levels
-symbols = quantise(samples,quantisationLevels)
+symbols = quantise(samples,quantisationLevels);
 
 % PCM encode the symbols using defined bits per symbol
-trips = pcm_encode(symbols,tripsPerSymbol)
+trits = pcm_encode(symbols,tritsPerSymbol);
 
-length(trips);
-if (mod(length(trips),2)) ~= 0 
-    trips = [trips, zeros(1, 2 - (mod(length(trips),2)))]; 
+%length(trits)
+if (mod(length(trits),2)) ~= 0 
+    trits = [trits, zeros(1, 2 - (mod(length(trits),2)))]; 
 end 
-packages = reshape(trips,2, []);
-packages = bi2de(packages.','left-msb');
-%gray_idx = [0, 1, 3, 2, 6, 7, 5, 4];
-%constilation = cos((2*pi/8)*gray_idx.') + 1j.*sin((2*pi/8)*gray_idx.');
+packages = reshape(trits, 2, [])
+packages = packages(1,:)*3 + packages(2,:)
+[xc,yc] = meshgrid(-1:1, -1:1);
+constilation = xc(:) + 1j*yc(:)
 
 %modulate the signal onto 8 qam
 modulatedSignal = genqammod(packages, constilation);
