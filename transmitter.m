@@ -26,10 +26,10 @@ trits = pcm_encode(symbols,tritsPerSymbol);
 if (mod(length(trits),2)) ~= 0 
     trits = [trits, zeros(1, 2 - (mod(length(trits),2)))]; 
 end 
-packages = reshape(trits, 2, [])
-packages = packages(1,:)*3 + packages(2,:)
+packages = reshape(trits, 2, []);
+packages = packages(1,:)*3 + packages(2,:);
 [xc,yc] = meshgrid(-1:1, -1:1);
-constilation = xc(:) + 1j*yc(:)
+constilation = xc(:) + 1j*yc(:);
 
 %modulate the signal onto 8 qam
 modulatedSignal = genqammod(packages, constilation);

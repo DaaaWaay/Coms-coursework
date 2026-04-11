@@ -87,7 +87,7 @@ randn('seed',0);
 
 
 % Generate some noise
-N_0 = 00;% Choose the noise power
+N_0 = 2500;% Choose the noise power
 n = sqrt(N_0)*randn(size(t));
 
 % Add the noise to the modulated signal

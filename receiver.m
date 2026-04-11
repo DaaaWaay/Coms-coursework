@@ -13,7 +13,7 @@ sampleFrequency = 2.5;
 carier = 10;
 
 [xc,yc] = meshgrid(-1:1, -1:1);
-constilation = xc(:) + 1j*yc(:)
+constilation = xc(:) + 1j*yc(:);
 
 %product modulator
 I = y_hat .* cos(2*pi*carier*t);
@@ -35,23 +35,30 @@ I = sample(I, n_symbols);
 Q = sample(Q, n_symbols);
 
 modulated_sampled = I + 1j * Q; 
-figure
+modulated_sampled = modulated_sampled / sqrt(mean(abs(modulated_sampled).^2));
+
 plot(modulated_sampled,'ro', 'LineStyle','none');
 axis equal
 
 rx_packages = genqamdemod(modulated_sampled, constilation);
-trits = dec2base(rx_packages, 3, 2) - '0';
-trits = reshape(trits.', 1, [])
+trits_matrix = dec2base(rx_packages, 3, 2) - '0'; 
+trits = zeros(1, 2*size(trits_matrix,1));
 
+trits(1:2:end) = trits_matrix(:,1);
+trits(2:2:end) = trits_matrix(:,2);
+trits;
 %bits = bits(1:n_bits);  % trim padding bit
 f_s = (length(t)-1)/(t(end)-t(1));
 
 if mod(length(trits),tritsPerSymbol) ~= 0
-    trits = trits(1:end - mod(length(trits), tritsPerSymbol));  
+    trits = trits(1:end - mod(length(trits), tritsPerSymbol));
 end
 sybols = pcm_decode(trits,tritsPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
 temp = desample(samples,t);
-%temp = low_pass_filter(temp,t,1.5);
-x_hat = (f_s/sampleFrequency)*(low_pass_filter(temp,t,1.5));
+temp = low_pass_filter(temp,t,1.2);
+temp = low_pass_filter(temp,t,1.2);
+temp = low_pass_filter(temp,t,1.2);
+temp = low_pass_filter(temp,t,1.2);
+x_hat = (f_s/sampleFrequency)*(low_pass_filter(temp,t,1.2));
