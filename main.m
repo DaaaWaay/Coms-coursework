@@ -128,6 +128,18 @@ x_hat_dft = x_hat_dft(1:length(f));
 error = x-x_hat;
 x_hat_snr = 10*log10(1/mean((error(round(0.25*length(error)):round(0.75*length(error)))).^2))
 
+
+%debug graph
+figure 
+plot(t, x_hat);
+hold on;
+plot(t, x);
+hold off
+
+figure
+temp = length(t);
+plot(t(round(0.25*temp):round(0.75*temp)),x_hat(round(0.25*temp):round(0.75*temp)) - x(round(0.25*temp):round(0.75*temp)));
+
 % Plot the demodulated signal and its amplitude spectrum
 figure
 subplot(2,1,1,'box','on');
