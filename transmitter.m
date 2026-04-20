@@ -1,19 +1,11 @@
 
-% A transmitter, which converts a message signal into a modulated signal 
-% x - a vector of L real values, representing the message signal
-% t - a vector of L regularly-spaced time instants
-% y - a vector of L real values, representing the modulated signal
-% y_title - a string which describes the operation of the transmitter 
 function [y, y_title] = transmitter(x,t)
 
-%sampleRange = 3.7;
 quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
-%quantisationLevels = sampleRange * sign(linearLevels) .* abs(linearLevels).^3;
 tritsPerSymbol = 6;
 sampleFrequency = 2.5;
 carier = 10;
-%min(x)
-%max(x)
+
 y_title ="temp";
 % Describe the operation of the transmitter
 % Take 301 samples of the 100 s signal, giving a sample rate of 3 Hz
@@ -22,28 +14,30 @@ samples = sample(x,sampleFrequency*t(end)+1);
 % Quantise the samples using the defined uniform quantisation levels
 symbols = quantise(samples,quantisationLevels);
 temp1 = dequantise(symbols,quantisationLevels);
-% PCM encode the symbols using defined bits per symbol
+
+% PCM encode the symbols using defined trits per symbol
 trits = trit_pcm_encode(symbols,tritsPerSymbol);
 
-%length(trits)
+%puts trits into packets of 2
 if (mod(length(trits),2)) ~= 0 
     trits = [trits, zeros(1, 2 - (mod(length(trits),2)))]; 
 end 
 packages = reshape(trits, 2, []);
 packages = packages(1,:)*3 + packages(2,:);
+
+%defines qam constelation
 [xc,yc] = meshgrid(-1:1, -1:1);
 constilation = xc(:) + 1j*yc(:);
 constilation = constilation / sqrt(mean(abs(constilation).^2));
 
-%modulate the signal onto 9 qam
+% Modulate the signal onto 9 qam
 modulatedSignal = genqammod(packages, constilation);
+
 figure
 scatter(real(modulatedSignal),imag(modulatedSignal));
-%   test = qamdemod(modulatedSignal, 8)
 
 % Convert from discrete in time to continuous in time
 y = desample(modulatedSignal, t);
-%y = modulatedSignal
 
 % Calculate the symbol rate
 number_of_samples = length(modulatedSignal);

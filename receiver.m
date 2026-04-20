@@ -45,7 +45,6 @@ rx_packages = genqamdemod(modulated_sampled, constilation);
 trits = dec2base(rx_packages, 3, 2) - '0';
 trits = reshape(trits.', 1, []);
 
-%bits = bits(1:n_bits);  % trim padding bit
 f_s = (length(t)-1)/(t(end)-t(1));
 
 if mod(length(trits),tritsPerSymbol) ~= 0
@@ -56,15 +55,6 @@ sybols = trit_pcm_decode(trits,tritsPerSymbol);
 samples = dequantise(sybols,quantisationLevels);
 timeStamp = linspace(0,t(end),length(samples));
 x_hat = samples * sinc((t - timeStamp.')*sampleFrequency);
-
-%temp = desample(samples,t);
-%temp = sinc_interpolate(samples, t, sampleFrequency);
-
-%temp = low_pass_filter(temp,t,1.4);
-%x_hat = low_pass_filter(temp,t,1.4);
-
-%x_hat = (f_s/sampleFrequency)*(low_pass_filter(x_hat,t,1.4));
-%x_hat = (low_pass_filter(x_hat,t,1.4));
 end
 
 % PCM decode a sequence of bits, in order to generate a sequence of symbols
