@@ -7,7 +7,7 @@
 function [y, y_title] = transmitter(x, t)
 y_title = "temp";
 
-quantisationLevels = linspace(-3, 3,256); %defines 256 liniar quantisation levles
+quantisationLevels = linspace(-2.9, 3.7,256); %defines 256 liniar quantisation levles
 bitPerSymbol = 8;
 sampleFrequency = 3;
 carier = 10;
@@ -17,7 +17,7 @@ carier = 10;
 
 % Take 301 samples of the 100 s signal, giving a sample rate of 3 Hz
 samples = sample(x,sampleFrequency*t(end)+1);
-
+%min(x)
 % Quantise the samples using the defined uniform quantisation levels
 symbols = quantise(samples,quantisationLevels);
 

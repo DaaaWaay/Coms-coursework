@@ -7,7 +7,7 @@ function [x_hat, x_hat_title] = receiver(y_hat, t)
 
 x_hat_title = 'temp';
 
-quantisationLevels = linspace(-3, 3,256); %defines 256 liniar quantisation levles
+quantisationLevels = linspace(-2.9, 3.7,256); %defines 256 liniar quantisation levles
 bitPerSymbol = 8;
 sampleFrequency = 3;
 carier = 10;
@@ -43,7 +43,7 @@ bits = genqamdemod(modulated_sampled, constilation);
 bits = de2bi(bits, 'left-msb');
 bits = reshape(bits.', 1, []);
 %bits = bits(1:n_bits);  % trim padding bit
-f_s = (length(t)-1)/(t(end)-t(1));
+%f_s = (length(t)-1)/(t(end)-t(1));
 
 if mod(length(bits),8) ~= 0
     bits = bits(1:end - mod(length(bits), 8));  
@@ -51,5 +51,7 @@ end
 sybols = pcm_decode(bits,bitPerSymbol);
 
 samples = dequantise(sybols,quantisationLevels);
-temp = desample(samples,t);
-x_hat = (f_s/sampleFrequency)*(low_pass_filter(temp,t,1.5));
+%temp = desample(samples,t);
+timeStamp = linspace(0, t(end), length(samples));
+x_hat = samples * sinc((t - timeStamp.') * sampleFrequency);
+
