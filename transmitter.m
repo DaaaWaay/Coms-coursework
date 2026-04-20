@@ -43,33 +43,30 @@ y = desample(modulatedSignal, t);
 number_of_samples = length(modulatedSignal);
 f_symbol = (number_of_samples-1)/t(end);
 
+% Filter
 y = raised_cosine_filter(y,t, f_symbol);
 
+% modulates
 y = real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t);
 
-% Scale to use the full allowable passband amplitude budget (limit = 5)
-f_s_tx  = (length(t)-1)/(t(end)-t(1));
-f_tx    = (0:length(t)-1) * f_s_tx / length(t);
-y_dft   = 2*abs(fft(y)) / length(y);
-inband  = y_dft(f_tx >= 5 & f_tx <= 15);
-y = y * (4.9 / max(inband));
-%y = raised_cosine_filter(y,t,f_symbol)%y = raised_cosine_filter(y,t,f_symbol)
+% Scale to max power
+f = 0:1000/length(t):500; % Frequency axis
+y_dft = 2*abs(fft(y))/length(y);
+y_dft = y_dft(1:length(f));
+y = y * (4.9 / max(y_dft));
 end
 
-% PCM encode a sequence of symbols, in order to generate a sequence of bits
-% symbols - a vector of K integers, in the range 0 to M-1
-% bits_per_symbol - the number of bits per symbol, given by log2(M)
-% bits - a vector of K*bits_per_symbol bits
+
 function trits = trit_pcm_encode(symbols, trits_per_symbol)
 
-% Create some memory to store the bits
+% Create some memory to store the Trits
 trits = zeros(trits_per_symbol,length(symbols));
 
-% For each symbol, generate the corresponding sequence of bits
+% For each symbol, generate the corresponding sequence of Trits
 for symbol_index = 1:length(symbols)
     trits(:,symbol_index) = dec2base(symbols(symbol_index), 3,trits_per_symbol)-'0';
 end
 
-% Arrange the bits into a long vector
+% Arrange the Trits into a long vector
 trits = reshape(trits,1,numel(trits));
 end
