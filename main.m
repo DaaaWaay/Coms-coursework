@@ -1,9 +1,9 @@
+%function [x_hat_snr] = main(noiseLevel,seedVal)
 % Clear Matlab's memory 
 clear all
-
+%noiseLevel
 % Seed the random number generator so that everybody is using the same random numbers
 randn('seed',5);
-
 % Choose our time base
 f_s = 1000; % Sample frequency
 t_plot = 10; % Number of seconds to plot in time domain
@@ -156,3 +156,4 @@ ylabel('X_{hat}(f)');
 annotation('textbox',[0.7,0.3,0.35,0.1],'String',{['SNR = ', num2str(x_hat_snr),' dB']},'LineStyle','none');
 ylim([0,1])
 xlim([0,f_plot])
+%end

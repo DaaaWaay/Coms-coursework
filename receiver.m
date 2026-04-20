@@ -7,7 +7,7 @@ function [x_hat, x_hat_title] = receiver(y_hat, t)
 
 x_hat_title = 'temp';
 %sampleRange = 3.7;
-quantisationLevels = linspace(-3.7, 3.7,3^6); %defines x non linear quantisation levles
+quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
 %quantisationLevels = sampleRange * sign(linearLevels) .* abs(linearLevels).^3;
 tritsPerSymbol = 6;
 sampleFrequency = 2.5;

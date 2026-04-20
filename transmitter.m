@@ -7,12 +7,13 @@
 function [y, y_title] = transmitter(x,t)
 
 %sampleRange = 3.7;
-quantisationLevels = linspace(-3.7, 3.7,3^6); %defines x non linear quantisation levles
+quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
 %quantisationLevels = sampleRange * sign(linearLevels) .* abs(linearLevels).^3;
 tritsPerSymbol = 6;
 sampleFrequency = 2.5;
 carier = 10;
-
+%min(x)
+%max(x)
 y_title ="temp";
 % Describe the operation of the transmitter
 % Take 301 samples of the 100 s signal, giving a sample rate of 3 Hz
