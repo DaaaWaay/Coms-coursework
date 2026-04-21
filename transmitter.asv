@@ -1,8 +1,9 @@
 
 function [y, y_title] = transmitter(x,t)
 
-quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
-tritsPerSymbol = 6;
+tritDepth = 8;
+quantisationLevels = linspace(-3.68, 3.68,3^tritDepth); %defines x non linear quantisation levles
+tritsPerSymbol = tritDepth;
 sampleFrequency = 2.5;
 carier = 10;
 
@@ -41,35 +42,32 @@ y = desample(modulatedSignal, t);
 
 % Calculate the symbol rate
 number_of_samples = length(modulatedSignal);
-f_symbol = (number_of_samples-1)/t(end);
+f_symbol = (number_of_samples-1)/t(end)
 
 % Filter
 y = raised_cosine_filter(y,t, f_symbol);
 
-% modulat
+% modulates
 y = real(y).*cos(2*pi*carier*t) - imag(y).*sin(2*pi*carier*t);
 
 % Scale to max power
 f = 0:1000/length(t):500; % Frequency axis
 y_dft = 2*abs(fft(y))/length(y);
 y_dft = y_dft(1:length(f));
-y = y * (4.9 / max(y_dft));
+y = y * (4.99 / max(y_dft));
 end
 
-% PCM encode a sequence of symbols, in order to generate a sequence of bits
-% symbols - a vector of K integers, in the range 0 to M-1
-% bits_per_symbol - the number of bits per symbol, given by log2(M)
-% bits - a vector of K*bits_per_symbol bits
+
 function trits = trit_pcm_encode(symbols, trits_per_symbol)
 
-% Create some memory to store the bits
+% Create some memory to store the Trits
 trits = zeros(trits_per_symbol,length(symbols));
 
-% For each symbol, generate the corresponding sequence of bits
+% For each symbol, generate the corresponding sequence of Trits
 for symbol_index = 1:length(symbols)
     trits(:,symbol_index) = dec2base(symbols(symbol_index), 3,trits_per_symbol)-'0';
 end
 
-% Arrange the bits into a long vector
+% Arrange the Trits into a long vector
 trits = reshape(trits,1,numel(trits));
 end

@@ -1,8 +1,9 @@
 
 function [y, y_title] = transmitter(x,t)
 
-quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
-tritsPerSymbol = 6;
+tritDepth = 7;
+quantisationLevels = linspace(-3.68, 3.68,3^tritDepth); %defines x non linear quantisation levles
+tritsPerSymbol = tritDepth;
 sampleFrequency = 2.5;
 carier = 10;
 

@@ -6,10 +6,9 @@
 function [x_hat, x_hat_title] = receiver(y_hat, t)
 
 x_hat_title = 'temp';
-%sampleRange = 3.7;
-quantisationLevels = linspace(-3.68, 3.68,3^6); %defines x non linear quantisation levles
-%quantisationLevels = sampleRange * sign(linearLevels) .* abs(linearLevels).^3;
-tritsPerSymbol = 6;
+tritDepth = 7;
+quantisationLevels = linspace(-3.68, 3.68,3^tritDepth); %defines x non linear quantisation levles
+tritsPerSymbol = tritDepth;
 sampleFrequency = 2.5;
 carier = 10;
 
@@ -21,8 +20,9 @@ I = y_hat .* cos(2*pi*carier*t);
 Q = -y_hat .* sin(2*pi*carier*t);
 
 %lpf
-I = low_pass_filter(I, t , 4.5);
-Q = low_pass_filter(Q, t , 4.5);
+LPFlvl = 5.6;
+I = low_pass_filter(I, t , LPFlvl);
+Q = low_pass_filter(Q, t , LPFlvl);
 
 figure 
 plot(t,I,t,Q,t,sin(2*pi*t*10));

@@ -6,11 +6,11 @@
 function [x_hat, x_hat_title] = receiver(y_hat, t)
 
 x_hat_title = 'temp';
-%sampleRange = 3.7;
-quantisationLevels = linspace(-3.7, 3.7,3^6); %defines x non linear quantisation levles
+tritDepth = 7;
+quantisationLevels = linspace(-3.68, 3.68,3^tritDepth); %defines x non linear quantisation levles
 %quantisationLevels = sampleRange * sign(linearLevels) .* abs(linearLevels).^3;
-tritsPerSymbol = 6;
-sampleFrequency = 2.5;
+tritsPerSymbol = tritDepth;
+sampleFrequency = 2.;
 carier = 10;
 
 [xc,yc] = meshgrid(-1:1, -1:1);
@@ -21,8 +21,9 @@ I = y_hat .* cos(2*pi*carier*t);
 Q = -y_hat .* sin(2*pi*carier*t);
 
 %lpf
-I = low_pass_filter(I, t , 4.5);
-Q = low_pass_filter(Q, t , 4.5);
+LPFlvl = 4.9;
+I = low_pass_filter(I, t , LPFlvl);
+Q = low_pass_filter(Q, t , LPFlvl);
 
 figure 
 plot(t,I,t,Q,t,sin(2*pi*t*10));
@@ -45,7 +46,6 @@ rx_packages = genqamdemod(modulated_sampled, constilation);
 trits = dec2base(rx_packages, 3, 2) - '0';
 trits = reshape(trits.', 1, []);
 
-%bits = bits(1:n_bits);  % trim padding bit
 f_s = (length(t)-1)/(t(end)-t(1));
 
 if mod(length(trits),tritsPerSymbol) ~= 0
@@ -53,18 +53,9 @@ if mod(length(trits),tritsPerSymbol) ~= 0
 end
 sybols = trit_pcm_decode(trits,tritsPerSymbol);
 
-samples = dequantise(sybols,quantisationLevels;
+samples = dequantise(sybols,quantisationLevels);
 timeStamp = linspace(0,t(end),length(samples));
-x
-
-%temp = desample(samples,t);
-%temp = sinc_interpolate(samples, t, sampleFrequency);
-
-%temp = low_pass_filter(temp,t,1.4);
-%x_hat = low_pass_filter(temp,t,1.4);
-
-%x_hat = (f_s/sampleFrequency)*(low_pass_filter(x_hat,t,1.4));
-%x_hat = (low_pass_filter(x_hat,t,1.4));
+x_hat = samples * sinc((t - timeStamp.')*sampleFrequency);
 end
 
 % PCM decode a sequence of bits, in order to generate a sequence of symbols
